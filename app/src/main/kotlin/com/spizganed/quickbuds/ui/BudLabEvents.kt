@@ -90,7 +90,14 @@ internal class BudLabEvents(private val context: Context) {
             (!before.caseCharging && s.caseCharging) || (!before.rightCharging && s.rightCharging))
         if (connected && enabled("budNotifyConnect")) notification(name, "Connected")
         if (!s.connected && before.connected && enabled("budNotifyDisconnect")) notification(name, "Disconnected")
-        if (charging && enabled("budNotifyCharge")) notification(name, "Charging")
+        if (charging && enabled("budNotifyCharge")) {
+            val parts = buildList {
+                if (s.leftBattery >= 0) add("Left ${if (s.leftCharging) "charging" else "not charging"}")
+                if (s.rightBattery >= 0) add("Right ${if (s.rightCharging) "charging" else "not charging"}")
+                if (s.caseBattery >= 0) add("Case ${if (s.caseCharging) "charging" else "not charging"}")
+            }
+            notification(name, if (parts.isNotEmpty()) parts.joinToString(" · ") else "Charging")
+        }
         if (!s.connected) { close(); return }
         val title = when {
             connected && prefs.getBoolean(BudLabConnectionSheet.KEY_ENABLED, true) -> "Connected"
